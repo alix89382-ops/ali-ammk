@@ -1,0 +1,392 @@
+herereturn(function(07Qgu, ...)
+local TApzjV = {"X5m9kY4ti";"yoMIhvo2ysU9YCpJ";"bRZbIjgEIW3";"RxPlmf3NbAvg";"8fkc9COi4d0aTy"}
+local ggf4O6n9 = function(...)
+-- ✈️ Aliammk Flight V2 - Ultimate Edition (Levels System)
+-- LocalScript inside StarterCharacterScripts
+
+local Players = game:GetService(loadstring(base64decode("UGxheWVycw=="))())
+local RunService = game:GetService(loadstring(base64decode("UnVuU2VydmljZQ=="))())
+local TweenService = game:GetService(loadstring(base64decode("VHdlZW5TZXJ2aWNl"))())
+local UserInputService = game:GetService(loadstring(base64decode("VXNlcklucHV0U2VydmljZQ=="))())
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild(loadstring(base64decode("SHVtYW5vaWQ="))())
+local rootPart = character:WaitForChild(loadstring(base64decode("SHVtYW5vaWRSb290UGFydA=="))())
+
+-- ========== Speed Settings (Levels System) ==========
+local SPEED_LEVEL = 1      -- Current Level
+local MIN_LEVEL = 1        -- Minimum Level
+local MAX_LEVEL = 20       -- Maximum Level
+local SPEED_MULTIPLIER = 50 -- 1 Level = 50 Flight Speed
+local FLIGHT_SPEED = SPEED_LEVEL * SPEED_MULTIPLIER 
+
+local isFlying = false
+local bodyVelocity = nil
+local bodyGyro = nil
+
+-- ========== GUI Settings ==========
+local expandedSize = UDim2.new(0, 180, 0, 210)
+local minimizedSize = UDim2.new(0, 180, 0, 40)
+local isMinimized = false
+
+local screenGui = Instance.new(loadstring(base64decode("U2NyZWVuR3Vp"))())
+screenGui.Name = loadstring(base64decode("QWxpYW1ta0ZsaWdodA=="))()
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = player.PlayerGui
+
+local mainFrame = Instance.new(loadstring(base64decode("RnJhbWU="))())
+mainFrame.Size = expandedSize
+mainFrame.Position = UDim2.new(0, 10, 0.5, -105)
+mainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 20)
+mainFrame.BackgroundTransparency = 0.1
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.ClipsDescendants = true 
+mainFrame.Parent = screenGui
+Instance.new(loadstring(base64decode("VUlDb3JuZXI="))(), mainFrame).CornerRadius = UDim.new(0, 12)
+
+local shadow = Instance.new(loadstring(base64decode("SW1hZ2VMYWJlbA=="))())
+shadow.Size = UDim2.new(1, 30, 1, 30)
+shadow.Position = UDim2.new(0, -15, 0, -15)
+shadow.BackgroundTransparency = 1
+shadow.Image = loadstring(base64decode("cmJ4YXNzZXRpZDovLzU1NTQyMzY4MDU="))()
+shadow.ImageColor3 = Color3.fromRGB(0, 100, 255)
+shadow.ImageTransparency = 0.7
+shadow.ScaleType = Enum.ScaleType.Slice
+shadow.SliceCenter = Rect.new(23, 23, 277, 277)
+shadow.ZIndex = 0
+shadow.Parent = mainFrame
+
+local titleBar = Instance.new(loadstring(base64decode("VGV4dEJ1dHRvbg=="))())
+titleBar.Size = UDim2.new(1, 0, 0, 40)
+titleBar.BackgroundColor3 = Color3.fromRGB(0, 100, 255)
+titleBar.BorderSizePixel = 0
+titleBar.Text = loadstring(base64decode(""))() 
+titleBar.AutoButtonColor = false 
+titleBar.Parent = mainFrame
+Instance.new(loadstring(base64decode("VUlDb3JuZXI="))(), titleBar).CornerRadius = UDim.new(0, 12)
+
+local titleGrad = Instance.new(loadstring(base64decode("VUlHcmFkaWVudA=="))())
+titleGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 80, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 0, 255))
+})
+titleGrad.Rotation = 90
+titleGrad.Parent = titleBar
+
+local planeIcon = Instance.new(loadstring(base64decode("VGV4dExhYmVs"))())
+planeIcon.Size = UDim2.new(0, 30, 0, 30)
+planeIcon.Position = UDim2.new(0, 5, 0, 5)
+planeIcon.BackgroundTransparency = 1
+planeIcon.Text = loadstring(base64decode("4pyI77iP"))()
+planeIcon.TextSize = 20
+planeIcon.Font = Enum.Font.GothamBold
+planeIcon.Parent = titleBar
+
+local titleText = Instance.new(loadstring(base64decode("VGV4dExhYmVs"))())
+titleText.Size = UDim2.new(1, -40, 0, 20)
+titleText.Position = UDim2.new(0, 35, 0, 2)
+titleText.BackgroundTransparency = 1
+titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleText.Text = loadstring(base64decode("QWxpYW1tayBGbGlnaHQ="))()
+titleText.TextSize = 13
+titleText.Font = Enum.Font.GothamBold
+titleText.TextXAlignment = Enum.TextXAlignment.Left
+titleText.Parent = titleBar
+
+local subTitle = Instance.new(loadstring(base64decode("VGV4dExhYmVs"))())
+subTitle.Size = UDim2.new(1, -40, 0, 15)
+subTitle.Position = UDim2.new(0, 35, 0, 20)
+subTitle.BackgroundTransparency = 1
+subTitle.TextColor3 = Color3.fromRGB(180, 200, 255)
+subTitle.Text = loadstring(base64decode("Q2xpY2sgdG8gTWluaW1pemU="))()
+subTitle.TextSize = 9
+subTitle.Font = Enum.Font.Gotham
+subTitle.TextXAlignment = Enum.TextXAlignment.Left
+subTitle.Parent = titleBar
+
+local statusBadge = Instance.new(loadstring(base64decode("RnJhbWU="))())
+statusBadge.Size = UDim2.new(1, -20, 0, 25)
+statusBadge.Position = UDim2.new(0, 10, 0, 48)
+statusBadge.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+statusBadge.BorderSizePixel = 0
+statusBadge.Parent = mainFrame
+Instance.new(loadstring(base64decode("VUlDb3JuZXI="))(), statusBadge).CornerRadius = UDim.new(0, 6)
+
+local statusDot = Instance.new(loadstring(base64decode("RnJhbWU="))())
+statusDot.Size = UDim2.new(0, 8, 0, 8)
+statusDot.Position = UDim2.new(0, 10, 0.5, -4)
+statusDot.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+statusDot.BorderSizePixel = 0
+statusDot.Parent = statusBadge
+Instance.new(loadstring(base64decode("VUlDb3JuZXI="))(), statusDot).CornerRadius = UDim.new(1, 0)
+
+local statusText = Instance.new(loadstring(base64decode("VGV4dExhYmVs"))())
+statusText.Size = UDim2.new(1, -25, 1, 0)
+statusText.Position = UDim2.new(0, 25, 0, 0)
+statusText.BackgroundTransparency = 1
+statusText.TextColor3 = Color3.fromRGB(255, 100, 100)
+statusText.Text = loadstring(base64decode("RmxpZ2h0OiBPRkY="))()
+statusText.TextSize = 11
+statusText.Font = Enum.Font.GothamBold
+statusText.TextXAlignment = Enum.TextXAlignment.Left
+statusText.Parent = statusBadge
+
+local flightButton = Instance.new(loadstring(base64decode("VGV4dEJ1dHRvbg=="))())
+flightButton.Size = UDim2.new(1, -20, 0, 35)
+flightButton.Position = UDim2.new(0, 10, 0, 78)
+flightButton.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+flightButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+flightButton.Text = loadstring(base64decode("4pyI77iPIEVuYWJsZSBGbGlnaHQ="))()
+flightButton.TextSize = 13
+flightButton.Font = Enum.Font.GothamBold
+flightButton.BorderSizePixel = 0
+flightButton.Parent = mainFrame
+Instance.new(loadstring(base64decode("VUlDb3JuZXI="))(), flightButton).CornerRadius = UDim.new(0, 8)
+
+local flightGrad = Instance.new(loadstring(base64decode("VUlHcmFkaWVudA=="))())
+flightGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 210, 110)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 150, 80))
+})
+flightGrad.Rotation = 90
+flightGrad.Parent = flightButton
+
+local speedFrame = Instance.new(loadstring(base64decode("RnJhbWU="))())
+speedFrame.Size = UDim2.new(1, -20, 0, 45)
+speedFrame.Position = UDim2.new(0, 10, 0, 120)
+speedFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 40)
+speedFrame.BorderSizePixel = 0
+speedFrame.Parent = mainFrame
+Instance.new(loadstring(base64decode("VUlDb3JuZXI="))(), speedFrame).CornerRadius = UDim.new(0, 8)
+
+local speedTitle = Instance.new(loadstring(base64decode("VGV4dExhYmVs"))())
+speedTitle.Size = UDim2.new(1, 0, 0, 18)
+speedTitle.Position = UDim2.new(0, 0, 0, 2)
+speedTitle.BackgroundTransparency = 1
+speedTitle.TextColor3 = Color3.fromRGB(150, 170, 255)
+speedTitle.Text = loadstring(base64decode("4pqhIEN1cnJlbnQgU3BlZWQ="))()
+speedTitle.TextSize = 10
+speedTitle.Font = Enum.Font.Gotham
+speedTitle.Parent = speedFrame
+
+local speedValue = Instance.new(loadstring(base64decode("VGV4dExhYmVs"))())
+speedValue.Size = UDim2.new(1, 0, 0, 25)
+speedValue.Position = UDim2.new(0, 0, 0, 18)
+speedValue.BackgroundTransparency = 1
+speedValue.TextColor3 = Color3.fromRGB(255, 255, 100)
+speedValue.Text = loadstring(base64decode("TGV2ZWwg"))() .. SPEED_LEVEL .. loadstring(base64decode("ICjwn5qAIA=="))() .. FLIGHT_SPEED .. loadstring(base64decode("KQ=="))()
+speedValue.TextSize = 13
+speedValue.Font = Enum.Font.GothamBold
+speedValue.Parent = speedFrame
+
+local btnContainer = Instance.new(loadstring(base64decode("RnJhbWU="))())
+btnContainer.Size = UDim2.new(1, -20, 0, 30)
+btnContainer.Position = UDim2.new(0, 10, 0, 172)
+btnContainer.BackgroundTransparency = 1
+btnContainer.Parent = mainFrame
+
+local decreaseBtn = Instance.new(loadstring(base64decode("VGV4dEJ1dHRvbg=="))())
+decreaseBtn.Size = UDim2.new(0.48, 0, 1, 0)
+decreaseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+decreaseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+decreaseBtn.Text = loadstring(base64decode("8J+UvSBTbG93ZXIgLTE="))()
+decreaseBtn.TextSize = 12
+decreaseBtn.Font = Enum.Font.GothamBold
+decreaseBtn.BorderSizePixel = 0
+decreaseBtn.Parent = btnContainer
+Instance.new(loadstring(base64decode("VUlDb3JuZXI="))(), decreaseBtn).CornerRadius = UDim.new(0, 8)
+
+local increaseBtn = Instance.new(loadstring(base64decode("VGV4dEJ1dHRvbg=="))())
+increaseBtn.Size = UDim2.new(0.48, 0, 1, 0)
+increaseBtn.Position = UDim2.new(0.52, 0, 0, 0)
+increaseBtn.BackgroundColor3 = Color3.fromRGB(0, 130, 255)
+increaseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+increaseBtn.Text = loadstring(base64decode("8J+UvCBGYXN0ZXIgKzE="))()
+increaseBtn.TextSize = 12
+increaseBtn.Font = Enum.Font.GothamBold
+increaseBtn.BorderSizePixel = 0
+increaseBtn.Parent = btnContainer
+Instance.new(loadstring(base64decode("VUlDb3JuZXI="))(), increaseBtn).CornerRadius = UDim.new(0, 8)
+
+-- ========== Drag & Collapse System ==========
+local dragging = false
+local dragInput, dragStart, startPos
+local hasDragged = false
+
+mainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        hasDragged = false 
+        dragStart = input.Position
+        startPos = mainFrame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+mainFrame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        if delta.Magnitude > 5 then
+            hasDragged = true
+        end
+        mainFrame.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+titleBar.MouseButton1Click:Connect(function()
+    if not hasDragged then
+        isMinimized = not isMinimized
+        local targetSize = isMinimized and minimizedSize or expandedSize
+        
+        TweenService:Create(mainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+            Size = targetSize
+        }):Play()
+        
+        if isMinimized then
+            subTitle.Text = loadstring(base64decode("Q2xpY2sgdG8gRXhwYW5k"))()
+        else
+            subTitle.Text = loadstring(base64decode("Q2xpY2sgdG8gTWluaW1pemU="))()
+        end
+    end
+end)
+
+-- ========== Button & Speed Logic ==========
+local function animateButton(btn, color)
+    TweenService:Create(btn, TweenInfo.new(0.1), {
+        BackgroundColor3 = color
+    }):Play()
+end
+
+local function updateSpeed()
+    FLIGHT_SPEED = SPEED_LEVEL * SPEED_MULTIPLIER
+    speedValue.Text = loadstring(base64decode("TGV2ZWwg"))() .. SPEED_LEVEL .. loadstring(base64decode("ICjwn5qAIA=="))() .. FLIGHT_SPEED .. loadstring(base64decode("KQ=="))()
+end
+
+increaseBtn.MouseButton1Click:Connect(function()
+    if SPEED_LEVEL < MAX_LEVEL then
+        SPEED_LEVEL = SPEED_LEVEL + 1
+        updateSpeed()
+        animateButton(increaseBtn, Color3.fromRGB(0, 200, 255))
+        task.delay(0.15, function()
+            animateButton(increaseBtn, Color3.fromRGB(0, 130, 255))
+        end)
+    end
+end)
+
+decreaseBtn.MouseButton1Click:Connect(function()
+    if SPEED_LEVEL > MIN_LEVEL then
+        SPEED_LEVEL = SPEED_LEVEL - 1
+        updateSpeed()
+        animateButton(decreaseBtn, Color3.fromRGB(255, 100, 100))
+        task.delay(0.15, function()
+            animateButton(decreaseBtn, Color3.fromRGB(200, 50, 50))
+        end)
+    end
+end)
+
+-- ========== Flight Logic ==========
+local function enableFlight()
+    isFlying = true
+    humanoid.PlatformStand = true
+
+    bodyVelocity = Instance.new(loadstring(base64decode("Qm9keVZlbG9jaXR5"))())
+    bodyVelocity.Velocity = Vector3.zero
+    bodyVelocity.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+    bodyVelocity.Parent = rootPart
+
+    bodyGyro = Instance.new(loadstring(base64decode("Qm9keUd5cm8="))())
+    bodyGyro.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
+    bodyGyro.D = 100
+    bodyGyro.Parent = rootPart
+
+    flightButton.Text = loadstring(base64decode("8J+bkSBEaXNhYmxlIEZsaWdodA=="))()
+    flightButton.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+    statusDot.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
+    statusText.TextColor3 = Color3.fromRGB(0, 255, 100)
+    statusText.Text = loadstring(base64decode("RmxpZ2h0OiBPTiDwn5+i"))()
+
+    TweenService:Create(planeIcon, TweenInfo.new(0.5, Enum.EasingStyle.Bounce), {
+        Position = UDim2.new(0, 10, 0, 5)
+    }):Play()
+end
+
+local function disableFlight()
+    isFlying = false
+    humanoid.PlatformStand = false
+
+    if bodyVelocity then bodyVelocity:Destroy() end
+    if bodyGyro then bodyGyro:Destroy() end
+
+    flightButton.Text = loadstring(base64decode("4pyI77iPIEVuYWJsZSBGbGlnaHQ="))()
+    flightButton.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+    statusDot.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+    statusText.TextColor3 = Color3.fromRGB(255, 100, 100)
+    statusText.Text = loadstring(base64decode("RmxpZ2h0OiBPRkYg8J+UtA=="))()
+
+    TweenService:Create(planeIcon, TweenInfo.new(0.3), {
+        Position = UDim2.new(0, 5, 0, 5)
+    }):Play()
+end
+
+flightButton.MouseButton1Click:Connect(function()
+    if isFlying then disableFlight() else enableFlight() end
+end)
+
+-- ========== Movement Logic ==========
+RunService.Heartbeat:Connect(function()
+    if not isFlying or not bodyVelocity or not bodyGyro then return end
+
+    local camera = workspace.CurrentCamera
+    bodyGyro.CFrame = CFrame.new(Vector3.zero, camera.CFrame.LookVector)
+
+    local moveDir = humanoid.MoveDirection
+
+    if moveDir.Magnitude <= 0.01 then
+        bodyVelocity.Velocity = Vector3.zero
+        return
+    end
+
+    local camLook = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
+    local camRight = camera.CFrame.RightVector * Vector3.new(1, 0, 1)
+
+    if camLook.Magnitude > 0.001 then camLook = camLook.Unit else camLook = Vector3.zero end
+    if camRight.Magnitude > 0.001 then camRight = camRight.Unit else camRight = Vector3.zero end
+
+    local W_S = moveDir:Dot(camLook)
+    local A_D = moveDir:Dot(camRight)
+
+    local W_S_3D = camera.CFrame.LookVector * W_S
+    local A_D_3D = camera.CFrame.RightVector * A_D
+
+    local finalDirection = W_S_3D + A_D_3D
+
+    if finalDirection.Magnitude > 0.1 then
+        bodyVelocity.Velocity = finalDirection.Unit * FLIGHT_SPEED
+    else
+        bodyVelocity.Velocity = Vector3.zero
+    end
+end)
+
+humanoid.Died:Connect(function()
+    disableFlight()
+end)
+end
+OWGqGkck(9FaE4)
+end)(...)
